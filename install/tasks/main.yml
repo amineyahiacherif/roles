@@ -1,0 +1,63 @@
+---
+- name: install "{{ package }}"
+  apt:
+    name: "{{ package }}"
+    state: present
+    update_cache: yes
+
+- name: set java_home
+  shell: export JAVA_HOME=jdk-install-dir
+
+- name: set path
+  shell: export PATH=$JAVA_HOME/bin:$PATH
+
+- name: create group tomcat
+  group:
+    name: "tomcat"
+    state: present
+
+- name: Create user tomcat
+  user:
+    name: "tomcat"
+    home: /opt/tomcat
+    group: "tomcat"
+    shell: /bin/bash
+    state: present
+
+- name: download tomcat
+  get_url:
+    url: https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.108/bin/apache-tomcat-9.0.108.tar.gz
+    dest: /tmp
+
+- name: unarchive
+  unarchive: 
+    src: /tmp/apache-tomcat-9.0.108.tar.gz
+    dest: /opt/tomcat
+    remote_src: true
+
+- name: set permission to /opt/tomcat/apache-tomcat-9.0.108
+  file: 
+    path: /opt/tomcat/apache-tomcat-9.0.108
+    owner: tomcat
+    group: tomcat
+    recurse: yes 
+
+- name: create tomcat.service 
+  file: 
+    path: /etc/systemd/system/tomcat.service
+    state: touch
+
+- name: add configuration service
+  template: 
+    src: service.j2
+    dest: /etc/systemd/system/tomcat.service
+    owner: tomcat
+    group: tomcat
+
+- name: reload service
+  systemd:
+    name: tomcat.service
+    daemon_reload: yes
+    state: started
+
+

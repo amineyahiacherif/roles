@@ -1,0 +1,6 @@
+---
+- name: Restart Nexus
+  ansible.builtin.systemd:
+    name: nexus
+    state: restarted
+

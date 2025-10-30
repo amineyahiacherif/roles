@@ -1,0 +1,72 @@
+---
+- name: Installer OpenJDK {{ java_version }} et fontconfig
+  ansible.builtin.apt:
+    name:
+      - openjdk-{{ java_version }}-jdk
+      - fontconfig
+    state: present
+    update_cache: yes
+  become: yes
+
+- name: Vérifier la version de Java installée
+  ansible.builtin.command: java -version
+  register: java_version_output
+  changed_when: false
+
+- name: Afficher la version de Java
+  ansible.builtin.debug:
+    var: java_version_output.stderr_lines
+
+- name: Nettoyer le cache APT
+  ansible.builtin.apt:
+    autoclean: yes
+    autoremove: yes
+  become: yes
+
+- name: Ajouter le dépôt Jenkins
+  ansible.builtin.template:
+    src: jenkins.list.j2
+    dest: /etc/apt/sources.list.d/jenkins.list
+    owner: root
+    group: root
+    mode: '0644'
+  become: yes
+
+- name: Mettre à jour la liste des paquets
+  ansible.builtin.apt:
+    update_cache: yes
+  become: yes
+
+- name: Installer Jenkins
+  ansible.builtin.apt:
+    name: jenkins
+    state: present
+  become: yes
+
+- name: Déployer le fichier de service Jenkins personnalisé
+  ansible.builtin.template:
+    src: jenkins.service.j2
+    dest: /etc/systemd/system/jenkins.service
+    owner: root
+    group: root
+    mode: '0644'
+  become: yes
+  notify: Restart Jenkins
+
+- name: Démarrer et activer Jenkins
+  ansible.builtin.systemd:
+    name: jenkins
+    state: started
+    enabled: yes
+  become: yes
+
+- name: Vérifier que Jenkins répond
+  ansible.builtin.uri:
+    url: "{{ jenkins_url }}"
+    status_code: 403  # Jenkins retourne 403 tant que le setup initial n'est pas fait
+    timeout: 10
+  register: jenkins_check
+  until: jenkins_check.status == 403
+  retries: 10
+  delay: 10
+

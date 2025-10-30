@@ -1,0 +1,4 @@
+---
+java_version: "21"
+jenkins_url: "http://localhost:8081"
+

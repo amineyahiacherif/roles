@@ -1,0 +1,9 @@
+---
+nexus_version: "3.85.0-03"  # Version de Nexus à installer
+nexus_download_url: "https://download.sonatype.com/nexus/3/nexus-{{ nexus_version  }}-linux-x86_64.tar.gz"
+nexus_install_dir: "/opt/nexus"
+nexus_data_dir: "/var/nexus-data"
+nexus_user: "nexus"
+nexus_group: "nexus"
+nexus_port: 8081
+

@@ -1,0 +1,4 @@
+---
+package: 
+  - openjdk-17-jdk
+  - postgresql
