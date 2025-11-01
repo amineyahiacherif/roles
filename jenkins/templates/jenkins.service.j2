@@ -9,7 +9,7 @@ User=jenkins
 Group=jenkins
 Environment="JENKINS_HOME=/var/lib/jenkins"
 Environment="JAVA_OPTS=-Djava.awt.headless=true -Djenkins.install.runSetupWizard=false"
-ExecStart=/usr/bin/java -jar /usr/share/java/jenkins.war --httpPort=8081 --webroot=/var/cache/jenkins/war
+ExecStart=/usr/bin/java -jar /usr/share/java/jenkins.war --httpPort={{ jenkins_port }} --webroot=/var/cache/jenkins/war
 Restart=on-failure
 RestartSec=5s
 
