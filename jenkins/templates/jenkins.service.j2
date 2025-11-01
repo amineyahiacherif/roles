@@ -2,12 +2,11 @@
 Description=Jenkins Continuous Integration Server
 After=network.target
 
-
 [Service]
 Type=simple
 User=jenkins
 Group=jenkins
-Environment="JENKINS_HOME=/var/lib/jenkins"
+Environment="JENKINS_HOME={{ jenkins_home }}"
 Environment="JAVA_OPTS=-Djava.awt.headless=true -Djenkins.install.runSetupWizard=false"
 ExecStart=/usr/bin/java -jar /usr/share/java/jenkins.war --httpPort={{ jenkins_port }} --webroot=/var/cache/jenkins/war
 Restart=on-failure
@@ -15,4 +14,3 @@ RestartSec=5s
 
 [Install]
 WantedBy=multi-user.target
-

@@ -2,4 +2,6 @@
 java_version: "21"
 jenkins_url: "http://localhost:{{ jenkins_port }}"
 jenkins_port: "8080"
-
+jenkins_gpg_key: "https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key"
+jenkins_repo_url: "deb https://pkg.jenkins.io/debian-stable binary/"
+jenkins_home: "/var/lib/jenkins"
